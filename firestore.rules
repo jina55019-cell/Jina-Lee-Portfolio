@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: works
+    // Fields: title_en, title_kr, slug, category_en, category_kr, year, featured, thumbnail, videoPreview, shortDesc_en, shortDesc_kr, etc.
+    //
+    // Collection: visualNotes
+    // Fields: title_en, title_kr, image, sortOrder
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "jina55019@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    match /works/{workId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /visualNotes/{noteId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
